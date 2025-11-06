@@ -1,0 +1,25 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  docker-ci:
+    name: Run CI in Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build CI Docker image
+        run: docker build -t real-time-ecommerce-llm:ci -f Dockerfile.ci .
+
+      - name: Run CI checks in Docker
+        run: docker run --rm real-time-ecommerce-llm:ci
+

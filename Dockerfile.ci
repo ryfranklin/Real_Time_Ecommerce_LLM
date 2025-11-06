@@ -1,0 +1,31 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    make \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# Copy dependency files (README.md needed for package metadata)
+COPY pyproject.toml uv.lock README.md ./
+
+# Install dependencies including dev tools
+RUN uv sync --frozen --extra dev
+
+# Copy application code (including Makefile)
+COPY . .
+
+# Set dummy API key for CI (tests use mocks anyway)
+ENV OPENAI_API_KEY=dummy-key-for-ci-testing
+
+# Run all CI checks using uv run (which uses the venv automatically)
+RUN uv run make ci
+
+# If we get here, all checks passed
+CMD ["echo", "✅ All CI checks passed!"]
+

@@ -1,0 +1,19 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# Copy dependency files (README.md needed for package metadata)
+COPY pyproject.toml uv.lock README.md ./
+
+# Install dependencies including dev tools
+RUN uv sync --frozen --extra dev
+
+# Copy application code
+COPY . .
+
+# Run tests
+CMD ["python", "-m", "pytest", "tests/", "-v", "--cov=.", "--cov-report=term"]
+
